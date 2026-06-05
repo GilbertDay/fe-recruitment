@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
+import { ThemeProvider } from "@/components/ThemeProvider";
 
-const inter = Inter({ subsets: ["latin"] });
+const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 
 export const metadata: Metadata = {
-  title: "Tailwind Next App",
-  description: "Aesthetic app built with Next.js and Tailwind CSS v4",
+  title: "Website Rekrutmen",
+  description: "Portal lowongan kerja modern dan dinamis",
 };
 
 export default function RootLayout({
@@ -15,9 +16,16 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
-      <body className={`${inter.className} min-h-screen bg-slate-950 text-slate-50 flex flex-col antialiased`}>
-        {children}
+    <html lang="id" suppressHydrationWarning>
+      <body className={`${inter.variable} min-h-screen flex flex-col antialiased`}>
+        <ThemeProvider
+          attribute="class"
+          defaultTheme="system"
+          enableSystem
+          disableTransitionOnChange
+        >
+          {children}
+        </ThemeProvider>
       </body>
     </html>
   );
