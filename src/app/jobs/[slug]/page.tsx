@@ -1,33 +1,42 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getJobById, JOBS, COMPANY } from "@/lib/jobs";
-import { MapPin, Clock, CheckCircle2, ChevronLeft, ArrowRight, Gift, ChefHat } from "lucide-react";
+import { getJobs, formatType, COMPANY } from "@/lib/jobs";
+import { MapPin, CheckCircle2, ChevronLeft, ArrowRight, ChefHat } from "lucide-react";
 
 const TYPE_COLORS: Record<string, string> = {
-  "Full-time": "#D4EDDA",
-  Remote: "#CCE5FF",
-  "Part-time": "#FFF3CD",
-  Contract: "#F8D7DA",
+  fulltime: "#D4EDDA",
+  parttime: "#FFF3CD",
+  contract: "#F8D7DA",
+  internship: "#E2D9F3",
+  remote: "#CCE5FF",
 };
 const TYPE_TEXT: Record<string, string> = {
-  "Full-time": "#155724",
-  Remote: "#004085",
-  "Part-time": "#856404",
-  Contract: "#721C24",
+  fulltime: "#155724",
+  parttime: "#856404",
+  contract: "#721C24",
+  internship: "#4A235A",
+  remote: "#004085",
 };
 
-export function generateStaticParams() {
-  return JOBS.map((j) => ({ id: j.id }));
+export const revalidate = 60;
+export const dynamicParams = true;
+
+export async function generateStaticParams() {
+  const jobs = await getJobs();
+  return jobs.map((j) => ({ slug: j.slug }));
 }
 
 export default async function JobDetailPage({
   params,
 }: {
-  params: Promise<{ id: string }>;
+  params: Promise<{ slug: string }>;
 }) {
-  const { id } = await params;
-  const job = getJobById(id);
+  const { slug } = await params;
+  const jobs = await getJobs();
+  const job = jobs.find((j) => j.slug === slug);
   if (!job) notFound();
+
+  const typeKey = job.type.toLowerCase();
 
   return (
     <main className="max-w-6xl mx-auto px-6 py-10">
@@ -37,7 +46,7 @@ export default async function JobDetailPage({
         <ChevronLeft className="w-3.5 h-3.5 rotate-180" />
         <Link href="/jobs" className="hover:underline" style={{ color: "var(--text-2)" }}>Lowongan</Link>
         <ChevronLeft className="w-3.5 h-3.5 rotate-180" />
-        <span>{job.title}</span>
+        <span>{job.name}</span>
       </div>
 
       <div className="grid lg:grid-cols-[1fr_300px] gap-8 items-start">
@@ -54,7 +63,7 @@ export default async function JobDetailPage({
               </div>
               <div>
                 <h1 className="font-serif text-2xl md:text-3xl font-bold mb-0.5" style={{ color: "var(--text)" }}>
-                  {job.title}
+                  {job.name}
                 </h1>
                 <p className="text-sm font-semibold" style={{ color: "var(--gold)" }}>{COMPANY}</p>
               </div>
@@ -64,67 +73,83 @@ export default async function JobDetailPage({
             <div className="flex flex-wrap gap-2 mb-6">
               <span
                 className="text-xs font-semibold px-3 py-1 rounded-full"
-                style={{ backgroundColor: TYPE_COLORS[job.type] ?? "#E8E8E8", color: TYPE_TEXT[job.type] ?? "#333" }}
+                style={{ backgroundColor: TYPE_COLORS[typeKey] ?? "#E8E8E8", color: TYPE_TEXT[typeKey] ?? "#333" }}
               >
-                {job.type}
+                {formatType(job.type)}
               </span>
               <span
                 className="text-xs font-medium px-3 py-1 rounded-full border"
                 style={{ borderColor: "var(--border)", color: "var(--text-2)" }}
               >
-                {job.category}
-              </span>
-              <span
-                className="text-xs font-medium px-3 py-1 rounded-full border"
-                style={{ borderColor: "var(--border)", color: "var(--text-2)" }}
-              >
-                {job.experience}
+                {job.department}
               </span>
             </div>
 
             {/* Meta */}
             <div
-              className="grid grid-cols-2 sm:grid-cols-3 gap-4 pt-5 border-t text-sm"
+              className="grid grid-cols-2 gap-4 pt-5 border-t text-sm"
               style={{ borderColor: "var(--border)" }}
             >
               <div>
                 <p className="label-xs mb-1">Lokasi</p>
                 <span className="flex items-center gap-1.5" style={{ color: "var(--text-2)" }}>
-                  <MapPin className="w-4 h-4" style={{ color: "var(--gold)" }} />{job.location}
+                  <MapPin className="w-4 h-4" style={{ color: "var(--gold)" }} />Yogyakarta
                 </span>
               </div>
-              <div>
-                <p className="label-xs mb-1">Gaji</p>
-                <span className="font-semibold" style={{ color: "var(--gold)" }}>{job.salary}</span>
-              </div>
-              <div>
-                <p className="label-xs mb-1">Diposting</p>
-                <span className="flex items-center gap-1.5" style={{ color: "var(--text-2)" }}>
-                  <Clock className="w-4 h-4" />{job.postedAt}
-                </span>
-              </div>
+              {job.salary && (
+                <div>
+                  <p className="label-xs mb-1">Gaji</p>
+                  <span className="font-semibold" style={{ color: "var(--gold)" }}>{job.salary}</span>
+                </div>
+              )}
             </div>
           </div>
+
+          {/* Skills */}
+          {job.skills.length > 0 && (
+            <div className="card p-8 mb-6">
+              <h2 className="font-serif text-xl font-bold mb-4" style={{ color: "var(--text)" }}>
+                Keahlian yang Dibutuhkan
+              </h2>
+              <div className="gold-line mb-5 w-12" />
+              <div className="flex flex-wrap gap-2">
+                {job.skills.map((skill) => (
+                  <span
+                    key={skill}
+                    className="text-sm font-medium px-4 py-1.5 rounded-full border"
+                    style={{ borderColor: "var(--gold)", color: "var(--gold)", backgroundColor: "rgba(184,128,16,0.06)" }}
+                  >
+                    {skill}
+                  </span>
+                ))}
+              </div>
+            </div>
+          )}
 
           {/* Description */}
           <div className="card p-8 mb-6">
             <h2 className="font-serif text-xl font-bold mb-4" style={{ color: "var(--text)" }}>
-              Tentang Posisi Ini
+              Deskripsi Pekerjaan
             </h2>
             <div className="gold-line mb-5 w-12" />
-            <p className="text-sm leading-relaxed" style={{ color: "var(--text-2)" }}>
-              {job.fullDescription}
-            </p>
+            <ul className="space-y-2">
+              {job.job_description.split("\n").filter(Boolean).map((line, i) => (
+                <li key={i} className="flex items-start gap-3 text-sm" style={{ color: "var(--text-2)" }}>
+                  <CheckCircle2 className="w-4 h-4 mt-0.5 shrink-0" style={{ color: "var(--gold)" }} />
+                  {line}
+                </li>
+              ))}
+            </ul>
           </div>
 
           {/* Requirements */}
           <div className="card p-8 mb-6">
             <h2 className="font-serif text-xl font-bold mb-4" style={{ color: "var(--text)" }}>
-              Kualifikasi yang Kami Cari
+              Persyaratan Minimum
             </h2>
             <div className="gold-line mb-5 w-12" />
             <ul className="space-y-3">
-              {job.requirements.map((req, i) => (
+              {job.minimum_requirements.map((req, i) => (
                 <li key={i} className="flex items-start gap-3 text-sm" style={{ color: "var(--text-2)" }}>
                   <CheckCircle2 className="w-4 h-4 mt-0.5 shrink-0" style={{ color: "var(--gold)" }} />
                   {req}
@@ -134,28 +159,29 @@ export default async function JobDetailPage({
           </div>
 
           {/* Benefits */}
-          <div className="card p-8">
-            <h2 className="font-serif text-xl font-bold mb-4" style={{ color: "var(--text)" }}>
-              <span className="flex items-center gap-2">
-                <Gift className="w-5 h-5" style={{ color: "var(--gold)" }} />
-                Benefit & Fasilitas
-              </span>
-            </h2>
-            <div className="gold-line mb-5 w-12" />
-            <ul className="space-y-3">
-              {job.benefits.map((ben, i) => (
-                <li key={i} className="flex items-start gap-3 text-sm" style={{ color: "var(--text-2)" }}>
-                  <CheckCircle2 className="w-4 h-4 mt-0.5 shrink-0" style={{ color: "#198754" }} />
-                  {ben}
-                </li>
-              ))}
-            </ul>
-          </div>
+          {job.benefits && (
+            <div className="card p-8">
+              <h2 className="font-serif text-xl font-bold mb-4" style={{ color: "var(--text)" }}>
+                <span className="flex items-center gap-2">
+                  {/* <Gift className="w-5 h-5" style={{ color: "var(--gold)" }} /> */}
+                  Benefit & Fasilitas
+                </span>
+              </h2>
+              <div className="gold-line mb-5 w-12" />
+              <ul className="space-y-3">
+                {job.benefits.split("\n").filter(Boolean).map((ben, i) => (
+                  <li key={i} className="flex items-start gap-3 text-sm" style={{ color: "var(--text-2)" }}>
+                    <CheckCircle2 className="w-4 h-4 mt-0.5 shrink-0" style={{ color: "#198754" }} />
+                    {ben}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
         </div>
 
         {/* ── Sidebar ── */}
         <div className="lg:sticky lg:top-24 flex flex-col gap-4">
-          {/* Apply CTA */}
           <div
             className="card p-6 relative overflow-hidden"
             style={{ borderColor: "var(--gold)" }}
@@ -167,7 +193,7 @@ export default async function JobDetailPage({
             <p className="text-xs mb-5 leading-relaxed" style={{ color: "var(--text-3)" }}>
               Kirim lamaran Anda sekarang. Proses seleksi kami cepat dan transparan.
             </p>
-            <Link href={`/jobs/${job.id}/apply`} className="btn-gold w-full">
+            <Link href={`/jobs/${job.slug}/apply`} className="btn-gold w-full">
               Lamar Sekarang <ArrowRight className="w-4 h-4" />
             </Link>
             <p className="text-center text-xs mt-3" style={{ color: "var(--text-3)" }}>
@@ -175,13 +201,15 @@ export default async function JobDetailPage({
             </p>
           </div>
 
-          {/* Company info */}
           <div className="card p-6">
             <h3 className="font-serif text-base font-bold mb-4" style={{ color: "var(--text)" }}>
               Tentang Cita Rasa Mendunia
             </h3>
+            <p className="text-xs leading-relaxed mb-3" style={{ color: "var(--text-3)" }}>
+              Perusahaan F&B Indonesia yang berdiri sejak 2014, dengan 12+ outlet dan 200+ karyawan aktif di Yogyakarta.
+            </p>
             <p className="text-xs leading-relaxed mb-4" style={{ color: "var(--text-3)" }}>
-              Perusahaan F&B Indonesia yang telah berdiri selama 10 tahun dengan 12+ outlet di 4 kota besar.
+              Kami berkomitmen menghadirkan cita rasa terbaik sekaligus menjadi tempat tumbuh bagi talenta kuliner Indonesia.
             </p>
             <Link
               href="/about"
@@ -192,7 +220,6 @@ export default async function JobDetailPage({
             </Link>
           </div>
 
-          {/* Back */}
           <Link
             href="/jobs"
             className="flex items-center gap-2 text-sm font-medium justify-center py-2"

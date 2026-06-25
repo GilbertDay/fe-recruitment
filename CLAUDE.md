@@ -1,22 +1,22 @@
 @AGENTS.md
 
-# Cita Rasa Mendunia — Portal Karir
+# Cita Rasa Mendunia - Portal Karir
 
 Website karir resmi milik **PT Cita Rasa Mendunia**, perusahaan F&B (Food & Beverage) Indonesia.
-Ini **bukan** platform rekrutmen umum — hanya untuk lowongan yang dibuka oleh Cita Rasa Mendunia sendiri.
+Ini **bukan** platform rekrutmen umum - hanya untuk lowongan yang dibuka oleh Cita Rasa Mendunia sendiri.
 
 ## Tentang Perusahaan
 
 - **Bidang:** Food & Beverage (F&B)
 - **Berdiri:** 2014
-- **Outlet:** 12+ outlet di Jakarta, Bandung, Surabaya, dan Bali
-- **Tim:** 500+ karyawan
+- **Outlet:** 12+ outlet di Yogyakarta
+- **Tim:** 200+ karyawan
 
 ## Struktur Route
 
 | Route | Halaman |
 |---|---|
-| `/` | Home — hero, stats, posisi terbuka, alasan bergabung, CTA |
+| `/` | Home - hero, stats, posisi terbuka, alasan bergabung, CTA |
 | `/login` | Login / Daftar akun pelamar |
 | `/jobs` | Daftar posisi yang sedang dibuka |
 | `/jobs/[id]` | Detail posisi (SSG via `generateStaticParams`) |
@@ -25,24 +25,24 @@ Ini **bukan** platform rekrutmen umum — hanya untuk lowongan yang dibuka oleh 
 
 ## Data Lowongan
 
-Mock data di `src/lib/jobs.ts` — posisi **F&B** yang realistis:
+Mock data di `src/lib/jobs.ts` - posisi **F&B** yang realistis:
 1. Restaurant Manager (Jakarta Selatan)
 2. Head Chef (Bandung)
 3. Barista Senior (Surabaya)
 
 Tambah lowongan baru: tambahkan objek ke array `JOBS` di `src/lib/jobs.ts`.
-Field `company` tidak perlu ditampilkan di UI — selalu "Cita Rasa Mendunia" (lihat konstanta `COMPANY`).
+Field `company` tidak perlu ditampilkan di UI - selalu "Cita Rasa Mendunia" (lihat konstanta `COMPANY`).
 
 ## Design System
 
 - **Font:** Playfair Display (serif, heading) + Plus Jakarta Sans (sans, body)
-- **Mode:** Light mode saja — tidak ada ThemeProvider / ThemeToggle
+- **Mode:** Light mode saja - tidak ada ThemeProvider / ThemeToggle
 - **Logo:** `public/logo.png`
 - **CSS vars utama** (`src/app/globals.css`):
-  - `--bg`, `--bg-raised`, `--bg-card` — background bertingkat (warm cream)
+  - `--bg`, `--bg-raised`, `--bg-card` - background bertingkat (warm cream)
   - `--border`, `--border-faint`
-  - `--text`, `--text-2`, `--text-3` — hierarki teks
-  - `--gold`, `--gold-2`, `--gold-glow` — aksen utama amber
+  - `--text`, `--text-2`, `--text-3` - hierarki teks
+  - `--gold`, `--gold-2`, `--gold-glow` - aksen utama amber
 
 ## Utility Classes Kustom
 
@@ -64,7 +64,7 @@ Field `company` tidak perlu ditampilkan di UI — selalu "Cita Rasa Mendunia" (l
 src/
   app/
     globals.css          # Design tokens & utility classes
-    layout.tsx           # Root layout — Navbar + Footer
+    layout.tsx           # Root layout - Navbar + Footer
     page.tsx             # Home (career landing page)
     login/page.tsx
     jobs/page.tsx

@@ -1,19 +1,19 @@
 import Link from "next/link";
-import { JOBS } from "@/lib/jobs";
-import { MapPin, Clock, ArrowRight, Heart, Award, Users, TrendingUp, ChevronRight } from "lucide-react";
+import { getJobs, formatType } from "@/lib/jobs";
+import { MapPin, ArrowRight, Heart, Award, Users, TrendingUp, ChevronRight } from "lucide-react";
 
 const STATS = [
+  { value: "2012", label: "Tahun Berdiri" },
   { value: "12+", label: "Outlet" },
-  { value: "500+", label: "Anggota Tim" },
-  { value: "10", label: "Tahun Berdiri" },
-  { value: "4", label: "Kota" },
+  { value: "150", label: "Karyawan Aktif" },
+  { value: "10+", label: "Brand Aktif" },
 ];
 
 const REASONS = [
   {
     icon: Heart,
     title: "Lingkungan Kerja yang Hangat",
-    desc: "Kami bukan sekadar rekan kerja — kami keluarga. Budaya saling mendukung dan menghargai ada di setiap sudut dapur dan meja kami.",
+    desc: "Kami bukan sekadar rekan kerja, kami keluarga. Budaya saling mendukung dan menghargai ada di setiap sudut dapur dan meja kami.",
   },
   {
     icon: Award,
@@ -23,29 +23,33 @@ const REASONS = [
   {
     icon: TrendingUp,
     title: "Jenjang Karir yang Jelas",
-    desc: "Dari kitchen staff hingga Head Chef, dari kasir hingga Manager — kami percaya pada pertumbuhan dari dalam.",
+    desc: "Dari kitchen staff hingga Head Chef, dari kasir hingga Manager - kami percaya pada pertumbuhan dari dalam.",
   },
   {
     icon: Users,
     title: "Tim yang Solid & Suportif",
-    desc: "Lebih dari 500 anggota tim kami bekerja bahu-membahu setiap hari untuk menghadirkan pengalaman kuliner terbaik.",
+    desc: "Lebih dari 150 anggota tim kami bekerja bahu-membahu setiap hari untuk menghadirkan pengalaman kuliner terbaik.",
   },
 ];
 
 const TYPE_COLORS: Record<string, string> = {
-  "Full-time": "#D4EDDA",
-  Remote: "#CCE5FF",
-  "Part-time": "#FFF3CD",
-  Contract: "#F8D7DA",
+  fulltime: "#D4EDDA",
+  parttime: "#FFF3CD",
+  contract: "#F8D7DA",
+  internship: "#E2D9F3",
+  remote: "#CCE5FF",
 };
 const TYPE_TEXT: Record<string, string> = {
-  "Full-time": "#155724",
-  Remote: "#004085",
-  "Part-time": "#856404",
-  Contract: "#721C24",
+  fulltime: "#155724",
+  parttime: "#856404",
+  contract: "#721C24",
+  internship: "#4A235A",
+  remote: "#004085",
 };
 
-export default function HomePage() {
+export default async function HomePage() {
+  const jobs = await getJobs();
+
   return (
     <main>
       {/* ── HERO ── */}
@@ -144,34 +148,73 @@ export default function HomePage() {
           </div>
 
           <div className="flex flex-col gap-4">
-            {JOBS.map((job) => (
-              <Link key={job.id} href={`/jobs/${job.id}`} className="card-interactive p-6 group block">
-                <div className="flex flex-col sm:flex-row sm:items-center gap-5">
-                  <div className="flex-1 min-w-0">
-                    <div className="flex flex-wrap items-start justify-between gap-3 mb-1">
-                      <h3 className="font-serif text-lg font-semibold" style={{ color: "var(--text)" }}>
-                        {job.title}
+            {jobs.map((job) => {
+              const typeKey = job.type.toLowerCase();
+              return (
+                <Link key={job.id} href={`/jobs/${job.slug}`} className="card-interactive p-6 group block">
+                  <div className="flex flex-col sm:flex-row sm:items-center gap-5">
+                    <div className="flex-1 min-w-0">
+                      <div className="flex flex-wrap items-center gap-2 mb-1">
+                        <span className="label-xs">{job.department}</span>
+                        <span
+                          className="text-xs font-semibold px-2.5 py-0.5 rounded-full"
+                          style={{ backgroundColor: TYPE_COLORS[typeKey] ?? "#E8E8E8", color: TYPE_TEXT[typeKey] ?? "#333" }}
+                        >
+                          {formatType(job.type)}
+                        </span>
+                      </div>
+                      <h3 className="font-serif text-lg font-semibold mb-3" style={{ color: "var(--text)" }}>
+                        {job.name}
                       </h3>
-                      <span
-                        className="text-xs font-semibold px-2.5 py-0.5 rounded-full"
-                        style={{ backgroundColor: TYPE_COLORS[job.type] ?? "#E8E8E8", color: TYPE_TEXT[job.type] ?? "#333" }}
-                      >
-                        {job.type}
-                      </span>
+                      <div className="flex flex-wrap gap-1.5 mb-3">
+                        {job.skills.slice(0, 3).map((skill) => (
+                          <span
+                            key={skill}
+                            className="text-xs px-2.5 py-0.5 rounded-full border"
+                            style={{ borderColor: "var(--gold)", color: "var(--gold)", backgroundColor: "rgba(184,128,16,0.06)" }}
+                          >
+                            {skill}
+                          </span>
+                        ))}
+                        {job.skills.length > 3 && (
+                          <span className="text-xs px-2 py-0.5 rounded-full" style={{ color: "var(--text-3)", backgroundColor: "var(--bg-raised)" }}>
+                            +{job.skills.length - 3}
+                          </span>
+                        )}
+                      </div>
+                      {job.benefits && (() => {
+                        const lines = job.benefits.split("\n").filter(Boolean);
+                        return (
+                          <div className="flex flex-wrap gap-1.5 mb-3">
+                            {lines.slice(0, 3).map((benefit) => (
+                              <span
+                                key={benefit}
+                                className="text-xs px-2.5 py-0.5 rounded-full"
+                                style={{ backgroundColor: "var(--bg-raised)", color: "var(--text-2)", border: "1px solid var(--border)" }}
+                              >
+                                ✓ {benefit}
+                              </span>
+                            ))}
+                            {lines.length > 3 && (
+                              <span className="text-xs px-2 py-0.5 rounded-full" style={{ color: "var(--text-3)", backgroundColor: "var(--bg-raised)" }}>
+                                +{lines.length - 3}
+                              </span>
+                            )}
+                          </div>
+                        );
+                      })()}
+                      <div className="flex flex-wrap items-center gap-5 text-xs" style={{ color: "var(--text-3)" }}>
+                        <span className="flex items-center gap-1.5"><MapPin className="w-3.5 h-3.5" />Yogyakarta</span>
+                        {job.salary && (
+                          <span className="font-semibold text-sm" style={{ color: "var(--gold)" }}>{job.salary}</span>
+                        )}
+                      </div>
                     </div>
-                    <p className="text-sm line-clamp-1 mb-4" style={{ color: "var(--text-3)" }}>
-                      {job.description}
-                    </p>
-                    <div className="flex flex-wrap items-center gap-5 text-xs" style={{ color: "var(--text-3)" }}>
-                      <span className="flex items-center gap-1.5"><MapPin className="w-3.5 h-3.5" />{job.location}</span>
-                      <span className="flex items-center gap-1.5"><Clock className="w-3.5 h-3.5" />{job.postedAt}</span>
-                      <span className="font-semibold text-sm" style={{ color: "var(--gold)" }}>{job.salary}</span>
-                    </div>
+                    <ArrowRight className="hidden sm:block w-5 h-5 shrink-0 transition-transform group-hover:translate-x-1" style={{ color: "var(--text-3)" }} />
                   </div>
-                  <ArrowRight className="hidden sm:block w-5 h-5 shrink-0 transition-transform group-hover:translate-x-1" style={{ color: "var(--text-3)" }} />
-                </div>
-              </Link>
-            ))}
+                </Link>
+              );
+            })}
           </div>
 
           <div className="mt-6 sm:hidden text-center">

@@ -1,24 +1,16 @@
 "use client";
 
 import * as React from "react";
-import { useParams, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { getJobById, COMPANY } from "@/lib/jobs";
+import type { Job } from "@/lib/jobs";
+import { COMPANY } from "@/lib/jobs";
 import { RecruitmentWizard } from "@/components/RecruitmentWizard";
 import { CheckCircle2, ArrowRight } from "lucide-react";
 
-export default function ApplyPage() {
-  const params = useParams();
+export function ApplyClient({ job }: { job: Job }) {
   const router = useRouter();
   const [submitted, setSubmitted] = React.useState(false);
-
-  const job = getJobById(params.id as string);
-  if (!job) return (
-    <main className="max-w-2xl mx-auto px-6 py-20 text-center">
-      <p style={{ color: "var(--text-2)" }}>Lowongan tidak ditemukan.</p>
-      <Link href="/jobs" className="btn-gold mt-4 inline-flex">Lihat Lowongan</Link>
-    </main>
-  );
 
   if (submitted) {
     return (
@@ -34,7 +26,7 @@ export default function ApplyPage() {
         </h1>
         <p className="text-base mb-2 leading-relaxed" style={{ color: "var(--text-2)" }}>
           Terima kasih telah melamar posisi{" "}
-          <span className="font-semibold" style={{ color: "var(--text)" }}>{job.title}</span>{" "}
+          <span className="font-semibold" style={{ color: "var(--text)" }}>{job.name}</span>{" "}
           di{" "}
           <span className="font-semibold" style={{ color: "var(--gold)" }}>{COMPANY}</span>.
         </p>
@@ -56,7 +48,7 @@ export default function ApplyPage() {
       <RecruitmentWizard
         job={job}
         onSubmitSuccess={() => setSubmitted(true)}
-        onBack={() => router.push(`/jobs/${job.id}`)}
+        onBack={() => router.push(`/jobs/${job.slug}`)}
       />
     </main>
   );

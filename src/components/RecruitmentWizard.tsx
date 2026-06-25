@@ -100,7 +100,7 @@ export function RecruitmentWizard({ job, onSubmitSuccess, onBack }: RecruitmentW
           <ChevronLeft className="w-4 h-4" /> Kembali ke detail lowongan
         </button>
         <h1 className="font-serif text-2xl md:text-3xl font-bold mb-1" style={{ color: "var(--text)" }}>
-          Lamar: {job.title}
+          Lamar: {job.name}
         </h1>
         <p className="text-sm font-medium" style={{ color: "var(--gold)" }}>{COMPANY}</p>
       </div>
