@@ -186,7 +186,7 @@ export default async function JobDetailPage({
             className="card p-6 relative overflow-hidden"
             style={{ borderColor: "var(--gold)" }}
           >
-            <div className="gold-line absolute top-0 left-0 right-0" />
+
             <h3 className="font-serif text-lg font-bold mb-2" style={{ color: "var(--text)" }}>
               Tertarik bergabung?
             </h3>
