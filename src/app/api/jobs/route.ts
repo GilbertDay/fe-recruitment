@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 
-const BASE_URL = process.env.API_URL ?? "http://localhost:8000";
+const BASE_URL = process.env.JOBS_API_URL ?? "http://localhost:8001";
 
 export async function GET() {
   const res = await fetch(`${BASE_URL}/api/jobs`);

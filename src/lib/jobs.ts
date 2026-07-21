@@ -25,7 +25,7 @@ export function formatType(type: string): string {
   return TYPE_LABEL[type.toLowerCase()] ?? type;
 }
 
-const BASE_URL = process.env.API_URL ?? "http://localhost:8000";
+const BASE_URL = process.env.JOBS_API_URL ?? "http://localhost:8001";
 
 export async function getJobs(): Promise<Job[]> {
   const res = await fetch(`${BASE_URL}/api/jobs`, { next: { revalidate: 60 } });
