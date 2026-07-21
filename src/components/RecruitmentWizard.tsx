@@ -25,7 +25,6 @@ const STEPS = [
   "Aktivitas & Proyek",
   "Keahlian & Bahasa",
   "Sertifikasi",
-  "Profil & Link",
   "Review",
 ];
 
@@ -132,6 +131,7 @@ export function RecruitmentWizard({ job, onSubmitSuccess, onBack, initialData }:
   /* ── Form state ── */
   const [biodata, setBiodata] = React.useState({
     name: "", email: "", phone: "", location: "", summary: "",
+    linkedin: "", github: "", portfolio: "",
   });
   const [pendidikanList, setPendidikanList] = React.useState<PendidikanEntry[]>([
     { id: newId(), institution: "", degree: "", field_of_study: "", period: "", details: "" },
@@ -147,7 +147,6 @@ export function RecruitmentWizard({ job, onSubmitSuccess, onBack, initialData }:
   const [languageList, setLanguageList] = React.useState<LanguageEntry[]>([]);
   const [certificationList, setCertificationList] = React.useState<CertificationEntry[]>([]);
   const [awardList, setAwardList] = React.useState<AwardEntry[]>([]);
-  const [sosmed, setSosmed] = React.useState({ linkedin: "", github: "", portfolio: "" });
 
   /* ── Populate from initialData ── */
   React.useEffect(() => {
@@ -160,6 +159,9 @@ export function RecruitmentWizard({ job, onSubmitSuccess, onBack, initialData }:
       phone: d.profile.phone ?? "",
       location: d.profile.location ?? "",
       summary: d.profile.summary ?? "",
+      linkedin: d.profile.linkedin ?? "",
+      github: d.profile.github ?? "",
+      portfolio: d.profile.portfolio ?? "",
     });
 
     if (d.education?.length) {
@@ -242,11 +244,6 @@ export function RecruitmentWizard({ job, onSubmitSuccess, onBack, initialData }:
       })));
     }
 
-    setSosmed({
-      linkedin: d.profile.linkedin ?? "",
-      github: d.profile.github ?? "",
-      portfolio: d.profile.portfolio ?? "",
-    });
   }, [initialData]);
 
   /* ── List CRUD helpers ── */
@@ -287,7 +284,6 @@ export function RecruitmentWizard({ job, onSubmitSuccess, onBack, initialData }:
         certificationList.every(c => c.name && c.issuer) &&
         awardList.every(a => a.title && a.organization)
       );
-      case 6: return true;
       default: return true;
     }
   };
@@ -301,47 +297,53 @@ export function RecruitmentWizard({ job, onSubmitSuccess, onBack, initialData }:
     setSubmitError(null);
     try {
       const payload = {
-        job_slug: job.slug,
-        profile: {
-          full_name: biodata.name,
-          email: biodata.email,
-          phone: biodata.phone,
-          location: biodata.location,
-          summary: biodata.summary,
-          linkedin: sosmed.linkedin,
-          github: sosmed.github,
-          portfolio: sosmed.portfolio,
+        full_name: biodata.name,
+        email: biodata.email,
+        phone: biodata.phone,
+        position_id: job.id,
+        cv_data: {
+          profile: {
+            full_name: biodata.name,
+            email: biodata.email,
+            phone: biodata.phone,
+            location: biodata.location,
+            summary: biodata.summary,
+            linkedin: biodata.linkedin,
+            github: biodata.github,
+            portfolio: biodata.portfolio,
+          },
+          education: pendidikanList.map(({ institution, degree, field_of_study, period, details }) => ({
+            institution, degree, field_of_study, period, details: splitDetails(details),
+          })),
+          experience: experienceList.map(({ title, company, period, location, details }) => ({
+            title, company, period, location, details: splitDetails(details),
+          })),
+          volunteering: volunteeringList.map(({ organization, role, period, location, details }) => ({
+            organization, role, period, location, details: splitDetails(details),
+          })),
+          projects: projectList.map(({ name, role, period, details }) => ({
+            name, role, period, details: splitDetails(details),
+          })),
+          skills: {
+            hard_skills: splitField(keahlian.hard_skills),
+            soft_skills: splitField(keahlian.soft_skills),
+            tools_and_technologies: splitField(keahlian.tools),
+          },
+          languages: languageList.map(({ language, proficiency }) => ({ language, proficiency })),
+          certifications: certificationList.map(({ name, issuer, period, credential_id, details }) => ({
+            name, issuer, period, credential_id, details: splitDetails(details),
+          })),
+          awards_activities: awardList.map(({ title, organization, period, details }) => ({
+            title, organization, period, details: splitDetails(details),
+          })),
         },
-        education: pendidikanList.map(({ institution, degree, field_of_study, period, details }) => ({
-          institution, degree, field_of_study, period, details: splitDetails(details),
-        })),
-        experience: experienceList.map(({ title, company, period, location, details }) => ({
-          title, company, period, location, details: splitDetails(details),
-        })),
-        volunteering: volunteeringList.map(({ organization, role, period, location, details }) => ({
-          organization, role, period, location, details: splitDetails(details),
-        })),
-        projects: projectList.map(({ name, role, period, details }) => ({
-          name, role, period, details: splitDetails(details),
-        })),
-        skills: {
-          hard_skills: splitField(keahlian.hard_skills),
-          soft_skills: splitField(keahlian.soft_skills),
-          tools_and_technologies: splitField(keahlian.tools),
-        },
-        languages: languageList.map(({ language, proficiency }) => ({ language, proficiency })),
-        certifications: certificationList.map(({ name, issuer, period, credential_id, details }) => ({
-          name, issuer, period, credential_id, details: splitDetails(details),
-        })),
-        awards_activities: awardList.map(({ title, organization, period, details }) => ({
-          title, organization, period, details: splitDetails(details),
-        })),
       };
       const res = await fetch(SUBMIT_URL, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
+      if (res.status === 409) throw new Error("Email ini sudah digunakan untuk melamar posisi yang sama. Gunakan email lain atau hubungi kami jika ada pertanyaan.");
       if (!res.ok) throw new Error(`Server error: ${res.status}`);
       onSubmitSuccess();
     } catch (err) {
@@ -469,6 +471,24 @@ export function RecruitmentWizard({ job, onSubmitSuccess, onBack, initialData }:
                           placeholder="Deskripsi singkat tentang diri Anda..."
                           value={biodata.summary}
                           onChange={e => setBiodata({ ...biodata, summary: e.target.value })} />
+                      </div>
+                      <div>
+                        <label className={labelCls}>URL LinkedIn</label>
+                        <input type="url" className="field" placeholder="https://linkedin.com/in/username"
+                          value={biodata.linkedin}
+                          onChange={e => setBiodata({ ...biodata, linkedin: e.target.value })} />
+                      </div>
+                      <div>
+                        <label className={labelCls}>URL GitHub</label>
+                        <input type="url" className="field" placeholder="https://github.com/username"
+                          value={biodata.github}
+                          onChange={e => setBiodata({ ...biodata, github: e.target.value })} />
+                      </div>
+                      <div className="md:col-span-2">
+                        <label className={labelCls}>URL Portofolio / Website</label>
+                        <input type="url" className="field" placeholder="https://myportfolio.com"
+                          value={biodata.portfolio}
+                          onChange={e => setBiodata({ ...biodata, portfolio: e.target.value })} />
                       </div>
                     </div>
                   </div>
@@ -776,35 +796,12 @@ export function RecruitmentWizard({ job, onSubmitSuccess, onBack, initialData }:
                   </div>
                 )}
 
-                {/* ─── Step 6: Profil & Link ─── */}
+                {/* ─── Step 6: Review ─── */}
                 {currentStep === 6 && (
-                  <div className="space-y-6">
-                    <SectionHeader label="Profil & Tautan" />
-                    <div className="gold-line w-10" />
-                    <div>
-                      <label className={labelCls}>URL LinkedIn</label>
-                      <input type="url" className="field" placeholder="https://linkedin.com/in/username"
-                        value={sosmed.linkedin} onChange={e => setSosmed({ ...sosmed, linkedin: e.target.value })} />
-                    </div>
-                    <div>
-                      <label className={labelCls}>URL GitHub</label>
-                      <input type="url" className="field" placeholder="https://github.com/username"
-                        value={sosmed.github} onChange={e => setSosmed({ ...sosmed, github: e.target.value })} />
-                    </div>
-                    <div>
-                      <label className={labelCls}>URL Portofolio / Website Pribadi</label>
-                      <input type="url" className="field" placeholder="https://myportfolio.com"
-                        value={sosmed.portfolio} onChange={e => setSosmed({ ...sosmed, portfolio: e.target.value })} />
-                    </div>
-                  </div>
-                )}
-
-                {/* ─── Step 7: Review ─── */}
-                {currentStep === 7 && (
                   <div className="space-y-4">
                     <h2 className="font-serif text-xl font-bold" style={{ color: "var(--text)" }}>Review Data</h2>
                     <div className="gold-line w-10" />
-                    <p className="text-sm" style={{ color: "var(--text-3)" }}>Periksa kembali semua data sebelum mengirim.</p>
+                    <p className="text-sm" style={{ color: "var(--text-3)" }}>Periksa kembali semua data sebelum dikirim.</p>
 
                     <ReviewSection title="Biodata">
                       <ReviewRow label="Nama Lengkap" value={biodata.name} />
@@ -812,6 +809,9 @@ export function RecruitmentWizard({ job, onSubmitSuccess, onBack, initialData }:
                       <ReviewRow label="Telepon" value={biodata.phone} />
                       <ReviewRow label="Lokasi" value={biodata.location} />
                       <ReviewRow label="Ringkasan" value={biodata.summary} />
+                      <ReviewRow label="LinkedIn" value={biodata.linkedin} />
+                      <ReviewRow label="GitHub" value={biodata.github} />
+                      <ReviewRow label="Portofolio" value={biodata.portfolio} />
                     </ReviewSection>
 
                     {pendidikanList.length > 0 && (
@@ -900,12 +900,6 @@ export function RecruitmentWizard({ job, onSubmitSuccess, onBack, initialData }:
                         ))}
                       </ReviewSection>
                     )}
-
-                    <ReviewSection title="Profil & Tautan">
-                      <ReviewRow label="LinkedIn" value={sosmed.linkedin} />
-                      <ReviewRow label="GitHub" value={sosmed.github} />
-                      <ReviewRow label="Portofolio" value={sosmed.portfolio} />
-                    </ReviewSection>
 
                     <div className="flex items-start gap-2.5 p-3.5 rounded-xl border text-sm"
                       style={{ borderColor: "#ffc107", backgroundColor: "#fff8e1", color: "#856404" }}>

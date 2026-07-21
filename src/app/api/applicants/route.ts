@@ -9,7 +9,11 @@ export async function POST(req: Request) {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
   });
-  if (!res.ok) return NextResponse.json({ error: "Submit failed" }, { status: res.status });
+  if (!res.ok) {
+    const errBody = await res.text();
+    console.error("[applicants] backend error", res.status, errBody);
+    return NextResponse.json({ error: errBody }, { status: res.status });
+  }
   const data = await res.json();
   return NextResponse.json(data);
 }

@@ -68,7 +68,7 @@ export function ApplyClient({ job }: { job: Job }) {
           <span className="font-semibold" style={{ color: "var(--gold)" }}>{COMPANY}</span>.
         </p>
         <p className="text-sm mb-10" style={{ color: "var(--text-3)" }}>
-          Tim kami akan meninjau profil Anda dan menghubungi dalam 3–5 hari kerja.
+          Tim kami akan meninjau profil Anda dan menghubungi dalam 3-5 hari kerja.
         </p>
         <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
           <Link href="/jobs" className="btn-gold">
